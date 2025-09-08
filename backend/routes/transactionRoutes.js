@@ -8,9 +8,9 @@ const router = express.Router();
 router.get("/my", protect, authorizeRoles("student"), getMyTransactions);
 
 // Admin can see all transactions
-router.get("/", protect, authorizeRoles("admin"), getAllTransactions);
+router.get("/", protect, authorizeRoles("admin", "caterer"), getAllTransactions);
 
 router.post("/generateQR", protect, authorizeRoles("student"), generatePaymentQR);
-router.post("/confirmPayment", protect, authorizeRoles("admin"), confirmPayment);
+router.post("/confirmPayment", protect, authorizeRoles("admin", "caterer"), confirmPayment);
 
 export default router;

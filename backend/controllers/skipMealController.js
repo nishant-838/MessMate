@@ -79,12 +79,12 @@ export const getMySkips = async (req, res) => {
   }
 };
 
-// ✅ Admin: Get all skipped meals
+//  Admin: Get all skipped meals
 export const getAllSkips = async (req, res) => {
   try {
     const skips = await SkipMeal.find()
-      .populate("user", "name email")
       .sort({ date: -1 });
+      console.log(skips);
 
     res.json(skips);
   } catch (error) {

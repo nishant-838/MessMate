@@ -59,7 +59,7 @@ export const loginUser = async (req, res) => {
     if (!user) return res.status(400).json({ message: "Invalid email or password" });
 
     const isMatch = await user.matchPassword(password);
-    console.log(isMatch);
+    
     if (!isMatch) return res.status(400).json({ message: "Invalid email or password" });
 
     const token = generateToken(user._id, user.role);

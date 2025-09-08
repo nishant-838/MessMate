@@ -1,54 +1,51 @@
-// src/pages/Dashboard/AdminDashboard.jsx
-import React, { useEffect, useState } from "react";
-import DashboardLayout from "../../layouts/DashboardLayout";
-import api from "../../api";
-import "../../styles/AdminDashboard.css";
+import { useState } from "react";
 
-const AdminDashboard = () => {
-  const [users, setUsers] = useState([]);
+export default function AdminDashboard() {
+  const [users, setUsers] = useState([
+    { id: 1, name: "Nishant", role: "student" },
+    { id: 2, name: "Ravi", role: "caterer" },
+  ]);
 
-  const fetchUsers = async () => {
-    try {
-      const { data } = await api.get("/users"); // create a /users endpoint in backend
-      setUsers(data);
-    } catch (error) {
-      console.error(error);
-    }
+  const handleRoleChange = (id, newRole) => {
+    setUsers((prev) =>
+      prev.map((u) => (u.id === id ? { ...u, role: newRole } : u))
+    );
   };
 
-  useEffect(() => {
-    fetchUsers();
-  }, []);
-
   return (
-    <DashboardLayout>
-      <h1>Admin Dashboard</h1>
+    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-r from-blue-700 to-indigo-900 text-white p-6">
+      <div className="w-full max-w-3xl bg-white/10 backdrop-blur-md p-10 rounded-3xl shadow-2xl">
+        <h2 className="text-3xl font-bold text-center mb-6">Admin Dashboard</h2>
 
-      <section className="users-table-section">
-        <h2>All Users</h2>
-        <table className="users-table">
+        <table className="w-full border border-white/20 rounded-lg">
           <thead>
-            <tr>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Role</th>
-              <th>Mess Balance</th>
+            <tr className="bg-white/20">
+              <th className="p-3 text-left">Name</th>
+              <th className="p-3 text-left">Role</th>
+              <th className="p-3 text-left">Action</th>
             </tr>
           </thead>
           <tbody>
-            {users.map((user) => (
-              <tr key={user._id}>
-                <td>{user.fullName}</td>
-                <td>{user.email}</td>
-                <td>{user.role}</td>
-                <td>{user.messBalance || "-"}</td>
+            {users.map((u) => (
+              <tr key={u.id} className="border-t border-white/20">
+                <td className="p-3">{u.name}</td>
+                <td className="p-3 capitalize">{u.role}</td>
+                <td className="p-3">
+                  <select
+                    value={u.role}
+                    onChange={(e) => handleRoleChange(u.id, e.target.value)}
+                    className="p-2 rounded-lg text-black"
+                  >
+                    <option value="student">Student</option>
+                    <option value="caterer">Caterer</option>
+                    <option value="admin">Admin</option>
+                  </select>
+                </td>
               </tr>
             ))}
           </tbody>
         </table>
-      </section>
-    </DashboardLayout>
+      </div>
+    </div>
   );
-};
-
-export default AdminDashboard;
+}

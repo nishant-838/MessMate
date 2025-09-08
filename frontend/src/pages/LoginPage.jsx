@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import "./LoginPage.css"; // We'll create this for mirror effect & background
+import "./LoginPage.css"; // Custom CSS for background + mirror effect
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -25,8 +25,17 @@ export default function LoginPage() {
 
       if (!res.ok) throw new Error(data.message || "Login failed");
 
+      // Save user info in localStorage
       localStorage.setItem("user", JSON.stringify(data.user));
-      navigate("/dashboard"); // Redirect after login
+
+      // Redirect based on role
+      if (data.user.role === "admin") {
+        navigate("/dashboard/admin");
+      } else if (data.user.role === "caterer") {
+        navigate("/dashboard/caterer");
+      } else {
+        navigate("/dashboard/student");
+      }
     } catch (err) {
       setError(err.message);
     }
@@ -62,7 +71,7 @@ export default function LoginPage() {
           </button>
         </form>
         <p className="mt-6 text-center">
-          Don't have an account?{" "}
+          Don&apos;t have an account?{" "}
           <Link to="/signup" className="text-yellow-400 hover:underline">
             Signup
           </Link>
