@@ -22,9 +22,12 @@ const userSchema = new mongoose.Schema({
   },
   messBalance: {
     type: Number,
-    default: 4000,   // Students’ balance, updated after skip meal
+    default: 0,   // Students’ balance, updated after skip meal
   },
   balance: { type: Number, default: 0 },
+  
+  phoneNumber: { type: String, default: "" },
+  image:{type: String, default: "" }
 }, { timestamps: true });
 
 // Encrypt password before saving

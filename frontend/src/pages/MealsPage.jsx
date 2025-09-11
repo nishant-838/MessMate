@@ -7,10 +7,14 @@ export default function MealsPage() {
   const [loading, setLoading] = useState(true);
   const [newMeal, setNewMeal] = useState({ mealType: "", items: "", date: "" });
 
+  // Editing state
+  const [editingMeal, setEditingMeal] = useState(null);
+  const [updatedMeal, setUpdatedMeal] = useState({ mealType: "", items: "", date: "" });
+
   // Fetch all meals
   const fetchMeals = async () => {
     try {
-      const res = await api.get("/mealRoutes");
+      const res = await api.get("/meals");
       setMeals(res.data);
     } catch (err) {
       console.error("Error fetching meals:", err);
@@ -46,6 +50,23 @@ export default function MealsPage() {
       setMeals(meals.filter((m) => m._id !== id));
     } catch (err) {
       console.error("Error deleting meal:", err);
+    }
+  };
+
+  // Update meal
+  const handleUpdateMeal = async (id) => {
+    try {
+      const res = await api.put(`/meals/${id}`, {
+        mealType: updatedMeal.mealType,
+        items: updatedMeal.items.split(","),
+        date: updatedMeal.date,
+      });
+      alert(res.data.message);
+      fetchMeals();
+      setEditingMeal(null);
+      setUpdatedMeal({ mealType: "", items: "", date: "" });
+    } catch (err) {
+      console.error("Error updating meal:", err);
     }
   };
 
@@ -132,23 +153,84 @@ export default function MealsPage() {
               className="p-6 bg-white/10 rounded-xl border border-white/20 shadow-md"
               whileHover={{ scale: 1.03 }}
             >
-              <h3 className="text-xl font-bold capitalize">{meal.mealType}</h3>
-              <p className="text-gray-300 mt-2">
-                {meal.items.join(", ")}
-              </p>
-              <p className="text-sm text-gray-500 mt-2">
-                {new Date(meal.date).toLocaleDateString()}
-              </p>
-              <p className="text-xs text-gray-400 mt-1">
-                Uploaded by: {meal.uploadedBy?.fullName || "Unknown"} ({meal.uploadedBy?.role})
-              </p>
+              {editingMeal === meal._id ? (
+                <>
+                  <h3 className="text-lg font-bold mb-2">Edit Meal</h3>
+                  <select
+                    className="w-full p-2 rounded bg-gray-800 text-white mb-2"
+                    value={updatedMeal.mealType}
+                    onChange={(e) => setUpdatedMeal({ ...updatedMeal, mealType: e.target.value })}
+                  >
+                    <option value="">Select Meal</option>
+                    <option value="breakfast">Breakfast</option>
+                    <option value="lunch">Lunch</option>
+                    <option value="dinner">Dinner</option>
+                    <option value="snacks">Snacks</option>
+                  </select>
 
-              <button
-                onClick={() => handleDelete(meal._id)}
-                className="mt-4 px-4 py-2 bg-red-500 text-black font-semibold rounded-lg hover:bg-red-400"
-              >
-                Delete
-              </button>
+                  <input
+                    type="text"
+                    className="w-full p-2 rounded bg-gray-800 text-white mb-2"
+                    value={updatedMeal.items}
+                    onChange={(e) => setUpdatedMeal({ ...updatedMeal, items: e.target.value })}
+                  />
+
+                  <input
+                    type="date"
+                    className="w-full p-2 rounded bg-gray-800 text-white mb-2"
+                    value={updatedMeal.date}
+                    onChange={(e) => setUpdatedMeal({ ...updatedMeal, date: e.target.value })}
+                  />
+
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => handleUpdateMeal(meal._id)}
+                      className="px-4 py-2 bg-green-500 text-black rounded-lg font-semibold"
+                    >
+                      Save
+                    </button>
+                    <button
+                      onClick={() => setEditingMeal(null)}
+                      className="px-4 py-2 bg-gray-500 text-black rounded-lg font-semibold"
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <h3 className="text-xl font-bold capitalize">{meal.mealType}</h3>
+                  <p className="text-gray-300 mt-2">{meal.items.join(", ")}</p>
+                  <p className="text-sm text-gray-500 mt-2">
+                    {new Date(meal.date).toLocaleDateString()}
+                  </p>
+                  <p className="text-xs text-gray-400 mt-1">
+                    Uploaded by: {meal.uploadedBy?.fullName || "Unknown"} ({meal.uploadedBy?.role})
+                  </p>
+
+                  <div className="flex gap-2 mt-4">
+                    <button
+                      onClick={() => {
+                        setEditingMeal(meal._id);
+                        setUpdatedMeal({
+                          mealType: meal.mealType,
+                          items: meal.items.join(", "),
+                          date: meal.date.split("T")[0],
+                        });
+                      }}
+                      className="px-4 py-2 bg-blue-500 text-black font-semibold rounded-lg hover:bg-blue-400"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      onClick={() => handleDelete(meal._id)}
+                      className="px-4 py-2 bg-red-500 text-black font-semibold rounded-lg hover:bg-red-400"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </>
+              )}
             </motion.div>
           ))}
         </div>

@@ -6,11 +6,14 @@ import cookieParser from "cookie-parser";
 
 // Routes
 import authRoutes from "./routes/authRoutes.js";
+import profileRoutes from "./routes/profileRoutes.js";
 import mealRoutes from "./routes/mealRoutes.js";
 import feedbackRoutes from "./routes/feedbackRoutes.js";
 import skipMealRoutes from "./routes/skipMealRoutes.js";
 import ratingRoutes from "./routes/ratingRoutes.js";
+import announcementRoutes from "./routes/AnnouncementRoutes.js";
 import transactionRoutes from "./routes/transactionRoutes.js"; 
+import passwordRoute from "./routes/passwordRoute.js";
 
 dotenv.config();
 const app = express();
@@ -40,12 +43,14 @@ const connectDB = async () => {
 
 // ---------- API Routes ----------
 app.use("/api/auth", authRoutes);
+app.use("/api/profile",profileRoutes);
 app.use("/api/meals", mealRoutes);             // includes QR for meals
 app.use("/api/feedbacks", feedbackRoutes);
 app.use("/api/skipmeals", skipMealRoutes);
 app.use("/api/ratings", ratingRoutes);
+app.use("/api/announcements",announcementRoutes);
 app.use("/api/transactions", transactionRoutes); // includes QR for payments
-
+app.use("/api/password", passwordRoute);
 // ---------- Server ----------
 const PORT = process.env.PORT || 5000;
 

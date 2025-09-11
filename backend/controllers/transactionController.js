@@ -29,47 +29,47 @@ export const getAllTransactions = async (req, res) => {
   }
 };
 
-// Generate QR for payment
-export const generatePaymentQR = async (req, res) => {
-  try {
-    const { amount } = req.body;
+// // Generate QR for payment
+// export const generatePaymentQR = async (req, res) => {
+//   try {
+//     const { amount } = req.body;
 
-    const payload = {
-      userId: req.user._id,
-      amount,
-      timestamp: Date.now(),
-    };
+//     const payload = {
+//       userId: req.user._id,
+//       amount,
+//       timestamp: Date.now(),
+//     };
 
-    const qrCode = await QRCode.toDataURL(JSON.stringify(payload));
+//     const qrCode = await QRCode.toDataURL(JSON.stringify(payload));
 
-    res.json({ qrCode, payload });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
+//     res.json({ qrCode, payload });
+//   } catch (error) {
+//     res.status(500).json({ message: error.message });
+//   }
+// };
 
-// Verify payment (after scan & confirmation)
-export const confirmPayment = async (req, res) => {
-  try {
-    const { userId, amount } = req.body;
+// // Verify payment (after scan & confirmation)
+// export const confirmPayment = async (req, res) => {
+//   try {
+//     const { userId, amount } = req.body;
 
-    const user = await User.findById(userId);
-    if (!user) return res.status(404).json({ message: "User not found" });
+//     const user = await User.findById(userId);
+//     if (!user) return res.status(404).json({ message: "User not found" });
 
-    // Update balance
-    user.messBalance += amount;
-    await user.save();
+//     // Update balance
+//     user.messBalance += amount;
+//     await user.save();
 
-    // Log transaction
-    await Transaction.create({
-      user: userId,
-      amount,
-      type: "credit",
-      description: `Wallet top-up via QR`,
-    });
+//     // Log transaction
+//     await Transaction.create({
+//       user: userId,
+//       amount,
+//       type: "credit",
+//       description: `Wallet top-up via QR`,
+//     });
 
-    res.json({ message: "Payment successful ✅", newBalance: user.messBalance });
-  } catch (error) {
-    res.status(500).json({ message: error.message });
-  }
-};
+//     res.json({ message: "Payment successful ✅", newBalance: user.messBalance });
+//   } catch (error) {
+//     res.status(500).json({ message: error.message });
+//   }
+// };

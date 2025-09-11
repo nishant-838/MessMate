@@ -84,7 +84,6 @@ export const getAllSkips = async (req, res) => {
   try {
     const skips = await SkipMeal.find()
       .sort({ date: -1 });
-      console.log(skips);
 
     res.json(skips);
   } catch (error) {

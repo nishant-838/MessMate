@@ -5,6 +5,6 @@ import { protect, authorizeRoles } from "../middlewares/authMiddleware.js";
 const router = express.Router();
 
 router.post("/", protect, authorizeRoles("student"), rateMeal);
-router.get("/:mealId", protect, getMealRatings);
+router.get("/:mealId", protect,authorizeRoles("caterer"), getMealRatings);
 
 export default router;

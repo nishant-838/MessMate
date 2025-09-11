@@ -9,6 +9,11 @@ export default function SkipMeal() {
   const [skips, setSkips] = useState([]);
   const [message, setMessage] = useState("");
 
+  // ✅ calculate tomorrow once
+  const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000)
+    .toISOString()
+    .split("T")[0];
+
   // Fetch student's skipped meals
   const fetchSkips = async () => {
     try {
@@ -28,6 +33,13 @@ export default function SkipMeal() {
     e.preventDefault();
     setLoading(true);
     setMessage("");
+
+    // ✅ validate date
+    if (date !== tomorrow) {
+      setMessage("❌ Invalid date. You can only skip tomorrow's meal.");
+      setLoading(false);
+      return;
+    }
 
     try {
       const res = await api.post("/skipmeals", { mealType, date });
@@ -84,6 +96,9 @@ export default function SkipMeal() {
             className="w-full p-3 rounded-lg text-black"
             required
           />
+          <p className="text-xs text-gray-400 mt-1">
+            You can only skip meals for <span className="text-yellow-300">{tomorrow}</span>.
+          </p>
         </div>
 
         <button
